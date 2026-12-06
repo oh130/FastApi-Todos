@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 import psutil
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from prometheus_client import Counter, Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,8 +17,13 @@ from sqlalchemy.orm import Session
 
 from database import SessionLocal, TodoRow, init_db
 
+# 앱 버전은 여기 한 곳에서만 관리한다. 화면 상단 표시, /version, API 문서가 모두 이 값을 쓴다.
+# (예전에는 index.html에 버전을 직접 적어 두어서 릴리스가 바뀌어도 화면은 v8.0.0에 멈춰 있었다.)
+APP_VERSION = "9.3.0"
+
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "templates" / "index.html"
+INDEX_HTML = INDEX_FILE.read_text(encoding="utf-8").replace("{{APP_VERSION}}", APP_VERSION)
 
 # 비즈니스 지표: HTTP 요청 수와는 별개로 Todo 앱 고유의 상태를 나타내는 지표
 TODO_CREATED = Counter("todo_created_total", "Total number of to-do items created")
@@ -54,7 +59,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="To-Do List API", lifespan=lifespan)
+app = FastAPI(title="To-Do List API", version=APP_VERSION, lifespan=lifespan)
 
 Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
@@ -174,6 +179,11 @@ def delete_todo(todo_id: int, session: SessionDep) -> None:
     TODO_DELETED.inc()
 
 
+@app.get("/version")
+def read_version() -> dict[str, str]:
+    return {"version": APP_VERSION}
+
+
 @app.get("/", include_in_schema=False)
-def read_root() -> FileResponse:
-    return FileResponse(INDEX_FILE, media_type="text/html")
+def read_root() -> HTMLResponse:
+    return HTMLResponse(INDEX_HTML)

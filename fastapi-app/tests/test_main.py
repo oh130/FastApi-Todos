@@ -227,3 +227,11 @@ def test_update_reads_latest_state_after_waiting_for_row_lock():
         assert future.result(timeout=10).status_code == 200
 
     assert _counter_value("todo_completed_total") == before  # 이미 완료된 항목이라 지표가 오르지 않는다
+
+
+def test_version_shown_on_page_matches_app_version():
+    # 화면 상단 버전이 하드코딩되어 릴리스와 어긋나던 문제(v8.0.0 고정)의 회귀 테스트
+    assert client.get("/version").json() == {"version": main.APP_VERSION}
+    page = client.get("/").text
+    assert f"v{main.APP_VERSION}" in page
+    assert "{{APP_VERSION}}" not in page
