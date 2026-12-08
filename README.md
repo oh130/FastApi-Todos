@@ -98,10 +98,14 @@ FastAPI로 만든 간단한 To-do List 앱입니다. 매주 데브옵스 수업�
 - compose 배포 파이프라인은 서버 `.env`의 `POSTGRES_PASSWORD`를 먼저 확인
 - 클러스터 안에 InfluxDB + Grafana를 추가해 JMeter 결과를 대시보드(처리량, 응답시간, 오류, 동시 사용자, 엔드포인트별)로 확인 → [k8s/README.md](k8s/README.md) 실험 9
 
+### v9.3.0 — 버전 표시 일원화 (2026-12-07)
+- 화면 상단 버전을 `main.py`의 `APP_VERSION`에서 받아 표시 (이전에는 `index.html`에 v8.0.0으로 고정), `GET /version` 추가
+
 ## 버전 현황
 
 | 버전 | 날짜 | 주요 내용 |
 |---|---|---|
+| v9.3.0 | 2026-12-07 | 화면 버전 표시를 앱 버전과 일원화, `/version` |
 | v9.2.0 | 2026-11-28 | Jenkins 배포의 DB 대응, 부하테스트 Grafana 대시보드 |
 | v9.1.0 | 2026-11-26 | HPA, 클러스터 대상 JMeter 부하테스트 |
 | [v9.0.0](https://github.com/oh130/FastApi-Todos/releases/tag/v9.0.0) | 2026-11-26 | PostgreSQL 전환(복제본 확장 가능), 동시 쓰기 유실 해결 |
